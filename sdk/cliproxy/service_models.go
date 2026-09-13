@@ -803,8 +803,16 @@ func buildConfigModels[T modelEntry](models []T, ownedBy, modelType string) []*M
 		if model.GetThinking() != nil {
 			info.ExplicitThinking = true
 		}
-		if resolved := modelconfig.ResolveModelInfo(name, modelType, model.GetThinking()); resolved.Thinking != nil {
-			info.Thinking = resolved.Thinking
+		if resolved := modelconfig.ResolveModelInfo(name, modelType, model.GetThinking()); resolved != nil {
+			if resolved.Thinking != nil {
+				info.Thinking = resolved.Thinking
+			}
+			if len(info.SupportedInputModalities) == 0 && len(resolved.SupportedInputModalities) > 0 {
+				info.SupportedInputModalities = append([]string(nil), resolved.SupportedInputModalities...)
+			}
+			if len(info.SupportedOutputModalities) == 0 && len(resolved.SupportedOutputModalities) > 0 {
+				info.SupportedOutputModalities = append([]string(nil), resolved.SupportedOutputModalities...)
+			}
 		}
 		out = append(out, info)
 	}

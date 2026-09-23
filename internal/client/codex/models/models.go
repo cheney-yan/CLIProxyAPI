@@ -244,7 +244,7 @@ func applyCodexClientBaseInstructions(entry map[string]any, model map[string]any
 }
 
 func applyCodexClientModelCapabilities(entry map[string]any, id, metadataID string, info *registry.ModelInfo, providersForModel ProvidersForModelFunc, clientVersion string) {
-	if info != nil && info.Type == registry.OpenAIImageModelType {
+	if info != nil && (info.Type == registry.OpenAIImageModelType || info.Type == registry.OpenAIAudioModelType) {
 		entry["visibility"] = "hide"
 		delete(entry, "input_modalities")
 		delete(entry, "supports_image_detail_original")
@@ -493,7 +493,7 @@ func applyCodexClientModelMetadata(entry map[string]any, id string, model map[st
 		if contextWindow <= 0 && info.ContextLength > 0 {
 			contextWindow = info.ContextLength
 		}
-		if info.Type == registry.OpenAIImageModelType {
+		if info.Type == registry.OpenAIImageModelType || info.Type == registry.OpenAIAudioModelType {
 			entry["visibility"] = "hide"
 			delete(entry, "input_modalities")
 			delete(entry, "supports_image_detail_original")

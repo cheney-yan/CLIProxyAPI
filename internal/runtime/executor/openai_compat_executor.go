@@ -30,6 +30,8 @@ import (
 
 const (
 	openAICompatImageHandlerType            = "openai-image"
+	openAICompatAudioHandlerType            = "openai-audio"
+	openAICompatAudioTranscriptionsPath     = "/audio/transcriptions"
 	openAICompatImagesGenerationsPath       = "/images/generations"
 	openAICompatImagesEditsPath             = "/images/edits"
 	openAICompatDefaultImageEndpoint        = openAICompatImagesGenerationsPath
@@ -89,6 +91,10 @@ func (e *OpenAICompatExecutor) Execute(ctx context.Context, auth *cliproxyauth.A
 	ctx = helps.EnsureSessionContext(ctx, opts, req.Payload)
 	if endpointPath := openAICompatImageEndpointPath(opts); endpointPath != "" {
 		return e.executeImages(ctx, auth, req, opts, endpointPath)
+	}
+	if opts.SourceFormat.String() == openAICompatAudioHandlerType {
+		// Same verbatim multipart/JSON POST as images; only the upstream path differs.
+		return e.executeImages(ctx, auth, req, opts, openAICompatAudioTranscriptionsPath)
 	}
 
 	baseModel := thinking.ParseSuffix(req.Model).ModelName

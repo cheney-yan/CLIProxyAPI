@@ -18,6 +18,9 @@ import (
 // OpenAIImageModelType marks models that are callable through OpenAI-compatible image endpoints.
 const OpenAIImageModelType = "openai-image"
 
+// OpenAIAudioModelType marks models that are callable through /v1/audio/transcriptions.
+const OpenAIAudioModelType = "openai-audio"
+
 const (
 	DefaultClaudeMaxInputTokens  = 200000
 	DefaultClaudeMaxOutputTokens = 64000

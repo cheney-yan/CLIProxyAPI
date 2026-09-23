@@ -88,7 +88,7 @@ func (h *OpenAIAPIHandler) OpenAIModels(c *gin.Context) {
 
 		// Capability metadata consumed by OpenAI-compatible clients that
 		// discover models from /v1/models (omp, LiteLLM, OpenRouter-style).
-		for _, key := range []string{"input_modalities", "output_modalities", "context_length", "max_completion_tokens"} {
+		for _, key := range []string{"type", "input_modalities", "output_modalities", "context_length", "max_completion_tokens"} {
 			if value, exists := model[key]; exists {
 				filteredModel[key] = value
 			}

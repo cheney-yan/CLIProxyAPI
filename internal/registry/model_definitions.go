@@ -151,6 +151,8 @@ func codexBuiltinImage15ModelInfo() *ModelInfo {
 		Type:        "openai",
 		DisplayName: "GPT Image 1.5",
 		Version:     codexBuiltinImage15ModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"image"},
 	}
 }
 
@@ -163,6 +165,8 @@ func codexBuiltinImageModelInfo() *ModelInfo {
 		Type:        "openai",
 		DisplayName: "GPT Image 2",
 		Version:     codexBuiltinImageModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"image"},
 	}
 }
 
@@ -175,6 +179,8 @@ func codexBuiltinImage25FlareModelInfo() *ModelInfo {
 		Type:        "openai",
 		DisplayName: "GPT Image 2.5 Flare",
 		Version:     codexBuiltinImage25FlareModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"image"},
 	}
 }
 
@@ -187,6 +193,8 @@ func codexBuiltinImage25SunburstModelInfo() *ModelInfo {
 		Type:        "openai",
 		DisplayName: "GPT Image 2.5 Sunburst",
 		Version:     codexBuiltinImage25SunburstModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"image"},
 	}
 }
 
@@ -199,6 +207,8 @@ func codexBuiltinImage25ModelInfo() *ModelInfo {
 		Type:        "openai",
 		DisplayName: "GPT Image 2.5",
 		Version:     codexBuiltinImage25ModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"image"},
 	}
 }
 
@@ -211,6 +221,8 @@ func xaiBuiltinImageModelInfo() *ModelInfo {
 		Type:        "xai",
 		DisplayName: "Grok Imagine Image",
 		Name:        xaiBuiltinImageModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"image"},
 		Description: "xAI Grok image generation model.",
 	}
 }
@@ -224,6 +236,8 @@ func xaiBuiltinImageQualityModelInfo() *ModelInfo {
 		Type:        "xai",
 		DisplayName: "Grok Imagine Image Quality",
 		Name:        xaiBuiltinImageQualityModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"image"},
 		Description: "xAI Grok higher-fidelity image generation model.",
 	}
 }
@@ -237,6 +251,8 @@ func xaiBuiltinImage20ModelInfo() *ModelInfo {
 		Type:        "xai",
 		DisplayName: "Grok Imagine Image 2.0",
 		Name:        xaiBuiltinImage20ModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"image"},
 		Description: "xAI Grok image generation model.",
 	}
 }
@@ -250,6 +266,8 @@ func xaiBuiltinVideoModelInfo() *ModelInfo {
 		Type:        "xai",
 		DisplayName: "Grok Imagine Video",
 		Name:        xaiBuiltinVideoModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"video"},
 		Description: "xAI Grok video generation model.",
 	}
 }
@@ -263,6 +281,8 @@ func xaiBuiltinVideo15ModelInfo() *ModelInfo {
 		Type:        "xai",
 		DisplayName: "Grok Imagine Video 1.5",
 		Name:        xaiBuiltinVideo15ModelID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"video"},
 		Description: "xAI Grok video generation model.",
 	}
 }
@@ -276,6 +296,8 @@ func xaiBuiltinVideo15PreviewModelInfo() *ModelInfo {
 		Type:        "xai",
 		DisplayName: "Grok Imagine Video 1.5 Preview",
 		Name:        xaiBuiltinVideo15PreviewID,
+		SupportedInputModalities:  []string{"text", "image"},
+		SupportedOutputModalities: []string{"video"},
 		Description: "Compatibility alias for the xAI Grok video generation model.",
 	}
 }

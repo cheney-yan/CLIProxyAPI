@@ -681,6 +681,11 @@ type modelCompatEntry interface {
 	GetIsCompat() bool
 }
 
+type modelModalitiesEntry interface {
+	GetInputModalities() []string
+	GetOutputModalities() []string
+}
+
 func buildConfiguredModelInfo(model modelEntry, ownedBy, modelType string, created int64, fallbackDisplayName string, userDefined bool) *ModelInfo {
 	name := strings.TrimSpace(model.GetName())
 	alias := strings.TrimSpace(model.GetAlias())
@@ -719,6 +724,10 @@ func buildConfiguredModelInfo(model modelEntry, ownedBy, modelType string, creat
 	}
 	if compatModel, okCompat := any(model).(modelCompatEntry); okCompat {
 		info.IsCompat = compatModel.GetIsCompat()
+	}
+	if modalitiesModel, okModalities := any(model).(modelModalitiesEntry); okModalities {
+		info.SupportedInputModalities = normalizeCompatConfigModalities(modalitiesModel.GetInputModalities())
+		info.SupportedOutputModalities = normalizeCompatConfigModalities(modalitiesModel.GetOutputModalities())
 	}
 	return info
 }

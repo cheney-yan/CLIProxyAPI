@@ -229,7 +229,13 @@ func (h *BaseAPIHandler) validateImageOnlyModel(modelName string, allowImageMode
 	if baseModel == "" {
 		baseModel = strings.TrimSpace(modelName)
 	}
-	if isOpenAIImageOnlyModel(baseModel) && !allowImageModel {
+	imageOnly := isOpenAIImageOnlyModel(baseModel)
+	if !imageOnly {
+		if info := registry.LookupModelInfo(baseModel); info != nil && info.Type == registry.OpenAIImageModelType {
+			imageOnly = true
+		}
+	}
+	if imageOnly && !allowImageModel {
 		return &interfaces.ErrorMessage{
 			StatusCode: http.StatusServiceUnavailable,
 			Error:      fmt.Errorf("model %s is only supported on /v1/images/generations and /v1/images/edits", routeModelBaseName(baseModel)),

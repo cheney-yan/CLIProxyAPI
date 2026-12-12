@@ -751,6 +751,10 @@ func main() {
 			// Start the main proxy service
 			managementasset.StartAutoUpdater(context.Background(), configFilePath)
 			misc.StartAntigravityVersionUpdater(context.Background())
+			// Last-good remote catalog survives restarts (see registry.SetModelsCachePath).
+			// Kept under auth-dir/logs/ so it is on the persistent mount but outside the
+			// auth-file watcher, which treats every top-level *.json in auth-dir as a credential.
+			registry.SetModelsCachePath(filepath.Join(cfg.AuthDir, "logs", "models-catalog-cache.json"))
 			startModelCatalogUpdaters(localModel, cfg.Home.Enabled)
 			cmd.StartServiceWithPluginHost(cfg, configFilePath, password, pluginHost, serverOptions...)
 		}

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -35,6 +36,58 @@ type modelStore struct {
 var modelsCatalogStore = &modelStore{}
 
 var updaterOnce sync.Once
+
+// modelsCacheMu guards modelsCachePath. The cache holds the last remote catalog
+// that passed validation, so a restart does not fall back to the embedded
+// snapshot when the remote catalog is temporarily invalid or unreachable
+// (2026-12-12: upstream shipped a duplicate id, every restart dropped
+// /v1/models from 96 to 73 until upstream fixed it).
+var (
+	modelsCacheMu   sync.Mutex
+	modelsCachePath string
+)
+
+// SetModelsCachePath enables the on-disk catalog cache at path and loads it
+// immediately when it holds a valid catalog. Call before StartModelsUpdater.
+func SetModelsCachePath(path string) {
+	path = strings.TrimSpace(path)
+	modelsCacheMu.Lock()
+	modelsCachePath = path
+	modelsCacheMu.Unlock()
+	if path == "" {
+		return
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			log.Warnf("registry: read models catalog cache %s: %v", path, err)
+		}
+		return
+	}
+	if err := loadModelsFromBytes(data, "cache"); err != nil {
+		log.Warnf("registry: ignoring models catalog cache %s: %v", path, err)
+		return
+	}
+	log.Infof("registry: loaded models catalog from cache %s", path)
+}
+
+func saveModelsCache(data []byte) {
+	modelsCacheMu.Lock()
+	path := modelsCachePath
+	modelsCacheMu.Unlock()
+	if path == "" {
+		return
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+		log.Warnf("registry: write models catalog cache %s: %v", tmp, err)
+		return
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		log.Warnf("registry: rename models catalog cache %s: %v", path, err)
+		_ = os.Remove(tmp)
+	}
+}
 
 // ModelRefreshCallback is invoked when startup or periodic model refresh detects changes.
 // changedProviders contains the provider names whose model definitions changed.
@@ -115,7 +168,7 @@ func tryStartupRefresh(ctx context.Context) {
 func tryRefreshModels(ctx context.Context, label string) {
 	oldData := getModels()
 
-	parsed, url := fetchModelsFromRemote(ctx)
+	parsed, raw, url := fetchModelsFromRemote(ctx)
 	if parsed == nil {
 		log.Warnf("%s: fetch failed from all URLs, keeping current data", label)
 		return
@@ -128,6 +181,7 @@ func tryRefreshModels(ctx context.Context, label string) {
 	modelsCatalogStore.mu.Lock()
 	modelsCatalogStore.data = parsed
 	modelsCatalogStore.mu.Unlock()
+	saveModelsCache(raw)
 
 	if len(changed) == 0 {
 		log.Infof("%s completed from %s, no changes detected", label, url)
@@ -138,9 +192,9 @@ func tryRefreshModels(ctx context.Context, label string) {
 	notifyModelRefresh(changed)
 }
 
-// fetchModelsFromRemote tries all remote URLs and returns the parsed model catalog
-// along with the URL it was fetched from. Returns (nil, "") if all fetches fail.
-func fetchModelsFromRemote(ctx context.Context) (*staticModelsJSON, string) {
+// fetchModelsFromRemote tries all remote URLs and returns the parsed model catalog,
+// its raw bytes, and the URL it was fetched from. Returns (nil, nil, "") if all fetches fail.
+func fetchModelsFromRemote(ctx context.Context) (*staticModelsJSON, []byte, string) {
 	client := &http.Client{Timeout: modelsFetchTimeout}
 	for _, url := range modelsURLs {
 		reqCtx, cancel := context.WithTimeout(ctx, modelsFetchTimeout)
@@ -184,9 +238,9 @@ func fetchModelsFromRemote(ctx context.Context) (*staticModelsJSON, string) {
 			continue
 		}
 
-		return &parsed, url
+		return &parsed, data, url
 	}
-	return nil, ""
+	return nil, nil, ""
 }
 
 // detectChangedProviders compares two model catalogs and returns provider names
